@@ -1,0 +1,402 @@
+[
+  {
+    "id": "1.1.1",
+    "title": "Ensure mounting of cramfs filesystems is disabled",
+    "description": "The cramfs filesystem is a compressed read-only Linux filesystem. Disabling it reduces attack surface.",
+    "check_command": "modprobe -n -v cramfs 2>&1 || echo 'not loaded'",
+    "expected": "install /bin/true",
+    "comparison_type": "contains",
+    "severity": "low",
+    "category": "Filesystem Configuration"
+  },
+  {
+    "id": "1.1.2",
+    "title": "Ensure /tmp is a separate partition",
+    "description": "/tmp should be on a separate partition to prevent DoS attacks from filling root filesystem.",
+    "check_command": "mount | grep -E '\\s/tmp\\s' || echo 'not mounted'",
+    "expected": "/tmp",
+    "comparison_type": "contains",
+    "severity": "medium",
+    "category": "Filesystem Configuration"
+  },
+  {
+    "id": "1.3.1",
+    "title": "Ensure sudo is installed",
+    "description": "sudo allows system administrators to delegate authority.",
+    "check_command": "command -v sudo && echo 'installed' || echo 'not installed'",
+    "expected": "installed",
+    "comparison_type": "contains",
+    "severity": "high",
+    "category": "Access Control"
+  },
+  {
+    "id": "1.3.2",
+    "title": "Ensure sudo commands use pty",
+    "description": "Sudo should use pty to avoid certain privilege escalation attacks.",
+    "check_command": "grep -Ei '^\\s*Defaults\\s+([^#]+,\\s*)?use_pty(,\\s+.+\\s*)?$' /etc/sudoers /etc/sudoers.d/* 2>/dev/null || echo 'not set'",
+    "expected": "use_pty",
+    "comparison_type": "contains",
+    "severity": "medium",
+    "category": "Access Control"
+  },
+  {
+    "id": "1.4.1",
+    "title": "Ensure bootloader password is set",
+    "description": "Setting a boot loader password prevents unauthorized boot parameter modification.",
+    "check_command": "grep -i '^password' /boot/grub/grub.cfg 2>/dev/null || grep -i '^password' /boot/grub2/grub.cfg 2>/dev/null || echo 'not set'",
+    "expected": "password",
+    "comparison_type": "contains",
+    "severity": "medium",
+    "category": "Boot Configuration"
+  },
+  {
+    "id": "1.5.1",
+    "title": "Ensure core dumps are restricted",
+    "description": "Core dumps may contain sensitive information and should be restricted.",
+    "check_command": "grep -E '^\\*\\s+hard\\s+core' /etc/security/limits.conf /etc/security/limits.d/* 2>/dev/null || echo 'not set'",
+    "expected": "hard core",
+    "comparison_type": "contains",
+    "severity": "medium",
+    "category": "System Configuration"
+  },
+  {
+    "id": "1.5.2",
+    "title": "Ensure address space layout randomization (ASLR) is enabled",
+    "description": "ASLR makes it harder for attackers to predict memory addresses.",
+    "check_command": "sysctl kernel.randomize_va_space 2>/dev/null | awk '{print $3}'",
+    "expected": "2",
+    "comparison_type": "exact",
+    "severity": "high",
+    "category": "System Configuration"
+  },
+  {
+    "id": "2.1.1",
+    "title": "Ensure xinetd is not installed",
+    "description": "xinetd is a legacy service that should be removed.",
+    "check_command": "dpkg -l | grep xinetd 2>/dev/null || rpm -q xinetd 2>/dev/null || echo 'not installed'",
+    "expected": "not installed",
+    "comparison_type": "contains",
+    "severity": "medium",
+    "category": "Service Configuration"
+  },
+  {
+    "id": "2.2.1",
+    "title": "Ensure NIS Server is not installed",
+    "description": "NIS has security vulnerabilities and should not be used.",
+    "check_command": "dpkg -l | grep '^ii.*nis' 2>/dev/null || rpm -q ypserv 2>/dev/null || echo 'not installed'",
+    "expected": "not installed",
+    "comparison_type": "contains",
+    "severity": "medium",
+    "category": "Service Configuration"
+  },
+  {
+    "id": "2.2.2",
+    "title": "Ensure rsh server is not installed",
+    "description": "rsh is insecure and should be replaced with SSH.",
+    "check_command": "dpkg -l | grep rsh-server 2>/dev/null || rpm -q rsh-server 2>/dev/null || echo 'not installed'",
+    "expected": "not installed",
+    "comparison_type": "contains",
+    "severity": "high",
+    "category": "Service Configuration"
+  },
+  {
+    "id": "2.2.3",
+    "title": "Ensure talk server is not installed",
+    "description": "talk is a legacy communication service that should be removed.",
+    "check_command": "dpkg -l | grep talk 2>/dev/null || rpm -q talk-server 2>/dev/null || echo 'not installed'",
+    "expected": "not installed",
+    "comparison_type": "contains",
+    "severity": "low",
+    "category": "Service Configuration"
+  },
+  {
+    "id": "2.2.4",
+    "title": "Ensure telnet server is not installed",
+    "description": "Telnet is insecure and should be replaced with SSH.",
+    "check_command": "dpkg -l | grep telnetd 2>/dev/null || rpm -q telnet-server 2>/dev/null || echo 'not installed'",
+    "expected": "not installed",
+    "comparison_type": "contains",
+    "severity": "high",
+    "category": "Service Configuration"
+  },
+  {
+    "id": "3.1.1",
+    "title": "Ensure IP forwarding is disabled",
+    "description": "IP forwarding should be disabled on systems that are not routers.",
+    "check_command": "sysctl net.ipv4.ip_forward 2>/dev/null | awk '{print $3}' || echo 'unknown'",
+    "expected": "0",
+    "comparison_type": "exact",
+    "severity": "medium",
+    "category": "Network Configuration"
+  },
+  {
+    "id": "3.1.2",
+    "title": "Ensure packet redirect sending is disabled",
+    "description": "ICMP redirects should be disabled to prevent man-in-the-middle attacks.",
+    "check_command": "sysctl net.ipv4.conf.all.send_redirects 2>/dev/null | awk '{print $3}'",
+    "expected": "0",
+    "comparison_type": "exact",
+    "severity": "medium",
+    "category": "Network Configuration"
+  },
+  {
+    "id": "3.2.1",
+    "title": "Ensure source routed packets are not accepted",
+    "description": "Source routing should be disabled to prevent routing manipulation.",
+    "check_command": "sysctl net.ipv4.conf.all.accept_source_route 2>/dev/null | awk '{print $3}'",
+    "expected": "0",
+    "comparison_type": "exact",
+    "severity": "medium",
+    "category": "Network Configuration"
+  },
+  {
+    "id": "3.2.2",
+    "title": "Ensure ICMP redirects are not accepted",
+    "description": "ICMP redirects should not be accepted to prevent routing table poisoning.",
+    "check_command": "sysctl net.ipv4.conf.all.accept_redirects 2>/dev/null | awk '{print $3}'",
+    "expected": "0",
+    "comparison_type": "exact",
+    "severity": "medium",
+    "category": "Network Configuration"
+  },
+  {
+    "id": "3.2.3",
+    "title": "Ensure secure ICMP redirects are not accepted",
+    "description": "Even secure ICMP redirects should not be accepted.",
+    "check_command": "sysctl net.ipv4.conf.all.secure_redirects 2>/dev/null | awk '{print $3}'",
+    "expected": "0",
+    "comparison_type": "exact",
+    "severity": "medium",
+    "category": "Network Configuration"
+  },
+  {
+    "id": "3.2.4",
+    "title": "Ensure suspicious packets are logged",
+    "description": "Suspicious packets should be logged for security monitoring.",
+    "check_command": "sysctl net.ipv4.conf.all.log_martians 2>/dev/null | awk '{print $3}'",
+    "expected": "1",
+    "comparison_type": "exact",
+    "severity": "low",
+    "category": "Network Configuration"
+  },
+  {
+    "id": "3.2.5",
+    "title": "Ensure broadcast ICMP requests are ignored",
+    "description": "Broadcast ICMP should be ignored to prevent Smurf attacks.",
+    "check_command": "sysctl net.ipv4.icmp_echo_ignore_broadcasts 2>/dev/null | awk '{print $3}'",
+    "expected": "1",
+    "comparison_type": "exact",
+    "severity": "medium",
+    "category": "Network Configuration"
+  },
+  {
+    "id": "3.2.6",
+    "title": "Ensure bogus ICMP responses are ignored",
+    "description": "Bogus ICMP error responses should be ignored.",
+    "check_command": "sysctl net.ipv4.icmp_ignore_bogus_error_responses 2>/dev/null | awk '{print $3}'",
+    "expected": "1",
+    "comparison_type": "exact",
+    "severity": "low",
+    "category": "Network Configuration"
+  },
+  {
+    "id": "4.1.1",
+    "title": "Ensure auditing is enabled",
+    "description": "auditd provides system auditing capabilities.",
+    "check_command": "systemctl is-enabled auditd 2>/dev/null || service auditd status 2>/dev/null | grep -i 'active\\|running' || echo 'not enabled'",
+    "expected": "enabled",
+    "comparison_type": "contains",
+    "severity": "high",
+    "category": "Auditing"
+  },
+  {
+    "id": "4.1.2",
+    "title": "Ensure system is disabled when audit logs are full",
+    "description": "System should halt when audit logs are full to prevent log loss.",
+    "check_command": "grep -E 'space_left_action|admin_space_left_action' /etc/audit/auditd.conf 2>/dev/null || echo 'not configured'",
+    "expected": "action",
+    "comparison_type": "contains",
+    "severity": "medium",
+    "category": "Auditing"
+  },
+  {
+    "id": "5.1.1",
+    "title": "Ensure cron daemon is enabled",
+    "description": "cron should be enabled for scheduled tasks.",
+    "check_command": "systemctl is-enabled cron 2>/dev/null || systemctl is-enabled crond 2>/dev/null || echo 'not enabled'",
+    "expected": "enabled",
+    "comparison_type": "contains",
+    "severity": "medium",
+    "category": "System Configuration"
+  },
+  {
+    "id": "5.1.2",
+    "title": "Ensure permissions on /etc/crontab are configured",
+    "description": "Crontab should have restrictive permissions.",
+    "check_command": "stat -L -c '%a' /etc/crontab 2>/dev/null || echo 'not found'",
+    "expected": "600",
+    "comparison_type": "contains",
+    "severity": "medium",
+    "category": "File Permissions"
+  },
+  {
+    "id": "5.2.1",
+    "title": "Ensure permissions on /etc/ssh/sshd_config are configured",
+    "description": "SSH config file should have restrictive permissions (600 or 644).",
+    "check_command": "stat -L -c '%a %n' /etc/ssh/sshd_config 2>/dev/null || echo 'file not found'",
+    "expected": "600",
+    "comparison_type": "contains",
+    "severity": "high",
+    "category": "SSH Configuration"
+  },
+  {
+    "id": "5.2.2",
+    "title": "Ensure SSH access is limited",
+    "description": "SSH access should be limited to specific users or groups.",
+    "check_command": "grep -E '^(Allow|Deny)(Users|Groups)' /etc/ssh/sshd_config 2>/dev/null || echo 'not limited'",
+    "expected": "Allow",
+    "comparison_type": "contains",
+    "severity": "medium",
+    "category": "SSH Configuration"
+  },
+  {
+    "id": "5.2.3",
+    "title": "Ensure SSH LogLevel is appropriate",
+    "description": "SSH should log at INFO level for security monitoring.",
+    "check_command": "grep '^LogLevel' /etc/ssh/sshd_config 2>/dev/null | awk '{print $2}' || echo 'not set'",
+    "expected": "INFO",
+    "comparison_type": "contains",
+    "severity": "low",
+    "category": "SSH Configuration"
+  },
+  {
+    "id": "5.2.4",
+    "title": "Ensure SSH X11 forwarding is disabled",
+    "description": "X11 forwarding should be disabled unless specifically required.",
+    "check_command": "grep '^X11Forwarding' /etc/ssh/sshd_config 2>/dev/null | awk '{print $2}' || echo 'default'",
+    "expected": "no",
+    "comparison_type": "exact",
+    "severity": "medium",
+    "category": "SSH Configuration"
+  },
+  {
+    "id": "5.2.5",
+    "title": "Ensure SSH MaxAuthTries is set to 4 or less",
+    "description": "Limit authentication attempts to prevent brute force attacks.",
+    "check_command": "grep '^MaxAuthTries' /etc/ssh/sshd_config 2>/dev/null | awk '{print $2}' || echo '6'",
+    "expected": "4",
+    "comparison_type": "contains",
+    "severity": "medium",
+    "category": "SSH Configuration"
+  },
+  {
+    "id": "5.2.6",
+    "title": "Ensure SSH IgnoreRhosts is enabled",
+    "description": "SSH should ignore rhosts for better security.",
+    "check_command": "grep '^IgnoreRhosts' /etc/ssh/sshd_config 2>/dev/null | awk '{print $2}' || echo 'default'",
+    "expected": "yes",
+    "comparison_type": "exact",
+    "severity": "high",
+    "category": "SSH Configuration"
+  },
+  {
+    "id": "5.2.7",
+    "title": "Ensure SSH HostbasedAuthentication is disabled",
+    "description": "Host-based authentication should be disabled.",
+    "check_command": "grep '^HostbasedAuthentication' /etc/ssh/sshd_config 2>/dev/null | awk '{print $2}' || echo 'default'",
+    "expected": "no",
+    "comparison_type": "exact",
+    "severity": "high",
+    "category": "SSH Configuration"
+  },
+  {
+    "id": "5.2.8",
+    "title": "Ensure SSH root login is disabled",
+    "description": "Direct root login via SSH should be disabled.",
+    "check_command": "grep '^PermitRootLogin' /etc/ssh/sshd_config 2>/dev/null | awk '{print $2}' || echo 'default'",
+    "expected": "no",
+    "comparison_type": "exact",
+    "severity": "high",
+    "category": "SSH Configuration"
+  },
+  {
+    "id": "5.2.9",
+    "title": "Ensure SSH PermitEmptyPasswords is disabled",
+    "description": "Empty passwords should not be permitted.",
+    "check_command": "grep '^PermitEmptyPasswords' /etc/ssh/sshd_config 2>/dev/null | awk '{print $2}' || echo 'default'",
+    "expected": "no",
+    "comparison_type": "exact",
+    "severity": "critical",
+    "category": "SSH Configuration"
+  },
+  {
+    "id": "5.2.10",
+    "title": "Ensure SSH PermitUserEnvironment is disabled",
+    "description": "User environment options should be disabled.",
+    "check_command": "grep '^PermitUserEnvironment' /etc/ssh/sshd_config 2>/dev/null | awk '{print $2}' || echo 'default'",
+    "expected": "no",
+    "comparison_type": "exact",
+    "severity": "medium",
+    "category": "SSH Configuration"
+  },
+  {
+    "id": "5.3.1",
+    "title": "Ensure password creation requirements are configured",
+    "description": "Password complexity requirements should be enforced.",
+    "check_command": "grep '^minlen' /etc/security/pwquality.conf 2>/dev/null || echo 'not set'",
+    "expected": "minlen",
+    "comparison_type": "contains",
+    "severity": "high",
+    "category": "Password Policy"
+  },
+  {
+    "id": "5.4.1",
+    "title": "Ensure password expiration is 365 days or less",
+    "description": "Passwords should expire within 365 days.",
+    "check_command": "grep '^PASS_MAX_DAYS' /etc/login.defs 2>/dev/null | awk '{print $2}' || echo '99999'",
+    "expected": "365",
+    "comparison_type": "contains",
+    "severity": "medium",
+    "category": "Password Policy"
+  },
+  {
+    "id": "5.4.2",
+    "title": "Ensure minimum days between password changes is configured",
+    "description": "Minimum days between password changes should be set.",
+    "check_command": "grep '^PASS_MIN_DAYS' /etc/login.defs 2>/dev/null | awk '{print $2}' || echo '0'",
+    "expected": "7",
+    "comparison_type": "contains",
+    "severity": "low",
+    "category": "Password Policy"
+  },
+  {
+    "id": "6.1.2",
+    "title": "Ensure permissions on /etc/passwd are configured",
+    "description": "The /etc/passwd file contains user account information.",
+    "check_command": "stat -L -c '%a' /etc/passwd 2>/dev/null || echo 'error'",
+    "expected": "644",
+    "comparison_type": "exact",
+    "severity": "high",
+    "category": "File Permissions"
+  },
+  {
+    "id": "6.1.3",
+    "title": "Ensure permissions on /etc/shadow are configured",
+    "description": "The /etc/shadow file contains password hashes.",
+    "check_command": "stat -L -c '%a' /etc/shadow 2>/dev/null || echo 'error'",
+    "expected": "000",
+    "comparison_type": "contains",
+    "severity": "critical",
+    "category": "File Permissions"
+  },
+  {
+    "id": "6.1.4",
+    "title": "Ensure permissions on /etc/group are configured",
+    "description": "The /etc/group file contains group information.",
+    "check_command": "stat -L -c '%a' /etc/group 2>/dev/null || echo 'error'",
+    "expected": "644",
+    "comparison_type": "exact",
+    "severity": "high",
+    "category": "File Permissions"
+  }
+] 
